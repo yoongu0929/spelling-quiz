@@ -57,6 +57,7 @@ ol.rank .tm{color:var(--sub);font-size:13px;width:48px;text-align:right}
   <p class="sub">맞춤법과 MZ 용어 문제 중 25문제가 랜덤으로 나와요<br>25문제를 100초 안에! 생각하지 말고 바로바로!<br>시간 안에 못 푼 문제는 오답 처리돼요</p>
   <div class="card">
     <input id="nick" maxlength="10" placeholder="닉네임 (최대 10자)" autocomplete="off">
+    <p class="hide" id="nerr" style="color:var(--no);font-size:14px;margin:-4px 0 10px">사용할 수 없는 표현이 들어 있어요. 다른 닉네임을 써 주세요.</p>
     <button class="btn" id="go">시작하기</button>
   </div>
   <div class="card"><h2>🌍 공용 랭킹 TOP 10</h2><ol class="rank" id="grank0"></ol></div>
@@ -328,8 +329,13 @@ async function submitShared(){
   } catch(e){ note.textContent = "공용 랭킹 저장에 실패했어요"; }
   await loadShared();
 }
+const BAD = ["시발", "씨발", "시팔", "씨팔", "씨바", "시바", "씹", "병신", "븅신", "지랄", "좆", "조까", "존나", "개새", "새끼", "썅", "쌍놈", "쌍년", "염병", "옘병", "닥쳐", "미친놈", "미친년", "걸레", "창녀", "창놈", "갈보", "보지", "자지", "섹스", "야동", "포르노", "성기", "젖탱", "강간", "성폭", "자위", "딸딸이", "페니스", "변태", "느금", "니애미", "니미", "애미", "엠창", "패드립", "애자", "한남", "김치녀", "된장녀", "메갈", "일베", "맘충", "자살", "뒈져", "디져", "죽어라", "ㅅㅂ", "ㅆㅂ", "ㅂㅅ", "ㅈㄹ", "ㅈㄴ", "ㄱㅅㄲ", "fuck", "shit", "bitch", "sex", "porn", "dick", "pussy", "nigg", "cunt", "asshole", "whore", "slut", "rape", "nazi"];
+function normName(t){ return t.toLowerCase().replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-z]/g, ""); }
+function badName(t){ const n = normName(t); return BAD.some(w => n.includes(w)); }
 function start(){
   name = $("nick").value.trim() || "익명";
+  if(badName(name)){ $("nerr").classList.remove("hide"); $("nick").focus(); return; }
+  $("nerr").classList.add("hide");
   qs = shuffle(POOL).slice(0,N); idx = 0; answered = 0; score = 0; wrong = []; t0 = Date.now();
   show("s-quiz"); tEnd = Date.now() + LIMIT*1000; clearInterval(timer); timer = setInterval(tick, 100); tick(); ask();
 }
@@ -393,6 +399,7 @@ function finish(timeUp){
 }
 
 $("go").onclick = start;
+$("nick").addEventListener("input", () => $("nerr").classList.add("hide"));
 $("nx").onclick = next;
 $("again").onclick = () => { renderRank($("rank0")); show("s-start"); };
 $("nick").addEventListener("keydown", e => { if(e.key === "Enter") start(); });
