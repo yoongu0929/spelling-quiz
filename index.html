@@ -45,6 +45,7 @@ ol.rank .sc{font-weight:700}
 ol.rank .tm{color:var(--sub);font-size:13px;width:48px;text-align:right}
 .wr{font-size:14px;padding:6px 0;border-bottom:1px solid var(--bd)}
 .hide{display:none}
+.more{width:100%;margin-top:10px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:var(--sub);font-size:15px;font-weight:600}
 .ghost{background:transparent;color:var(--sub);border:1px solid var(--bd);margin-top:10px}
 </style>
 </head>
@@ -60,7 +61,7 @@ ol.rank .tm{color:var(--sub);font-size:13px;width:48px;text-align:right}
     <p class="hide" id="nerr" style="color:var(--no);font-size:14px;margin:-4px 0 10px">사용할 수 없는 표현이 들어 있어요. 다른 닉네임을 써 주세요.</p>
     <button class="btn" id="go">시작하기</button>
   </div>
-  <div class="card"><h2>🌍 공용 랭킹 TOP 10</h2><ol class="rank" id="grank0"></ol></div>
+  <div class="card"><h2 id="gt0">🌍 공용 랭킹 TOP 10</h2><ol class="rank" id="grank0"></ol><button class="more hide" id="gmore0"></button></div>
   <div class="card"><h2>📱 내 기기 기록</h2><ol class="rank" id="rank0"></ol></div>
 </div>
 
@@ -86,7 +87,7 @@ ol.rank .tm{color:var(--sub);font-size:13px;width:48px;text-align:right}
     <p class="sub" id="rn"></p>
     <button class="btn" id="again">다시 도전</button>
   </div>
-  <div class="card"><h2>🌍 공용 랭킹 TOP 10</h2><ol class="rank" id="grank1"></ol></div>
+  <div class="card"><h2 id="gt1">🌍 공용 랭킹 TOP 10</h2><ol class="rank" id="grank1"></ol><button class="more hide" id="gmore1"></button></div>
   <div class="card"><h2>📱 내 기기 기록</h2><ol class="rank" id="rank1"></ol></div>
   <div class="card" id="wrbox"><h2>📝 틀린 문제</h2><div id="wrs"></div></div>
 </div>
@@ -298,20 +299,35 @@ const SBKEY = (CFG.SUPABASE_ANON_KEY || "").trim();
 const HDR = {apikey: SBKEY, "Content-Type": "application/json"};
 if(SBKEY.startsWith("eyJ")) HDR.Authorization = "Bearer " + SBKEY; // 예전 JWT 형식 키만 Bearer 사용 (sb_publishable_ 키는 apikey만)
 let shared = null, sState = API ? "loading" : "nocfg", myId = null, lastTime = 0;
+let showAll = false;
+function rowHtml(r, i){
+  return `<li class="${r.id===myId?"me":""}"><span class="n">${i+1}</span><span class="nm">${esc(String(r.name||"익명").slice(0,10))}</span><span class="sc">${Number(r.score)||0}점</span><span class="tm">${Number(r.time_sec)||0}초</span></li>`;
+}
 function renderShared(){
-  ["grank0","grank1"].forEach(id => {
-    const el = $(id), msg = t => { el.innerHTML = '<li style="color:var(--sub)">' + t + '</li>'; };
+  ["0","1"].forEach(k => {
+    const el = $("grank"+k), btn = $("gmore"+k), ttl = $("gt"+k);
+    const msg = t => { el.innerHTML = '<li style="color:var(--sub)">' + t + '</li>'; btn.classList.add("hide"); };
     if(sState === "loading") return msg("불러오는 중…");
     if(sState === "nocfg") return msg("공용 랭킹 설정이 필요해요 (README 참고)");
     if(sState === "off") return msg("공용 랭킹을 불러올 수 없어요. 잠시 후 다시 시도해 주세요");
     if(!shared.length) return msg("아직 기록이 없어요. 첫 번째 주인공이 되어보세요!");
-    el.innerHTML = shared.map((r,i) => `<li class="${r.id===myId?"me":""}"><span class="n">${i+1}</span><span class="nm">${esc(String(r.name||"익명").slice(0,10))}</span><span class="sc">${Number(r.score)||0}점</span><span class="tm">${Number(r.time_sec)||0}초</span></li>`).join("");
+    const total = shared.length, more = total > 10;
+    if(showAll || !more){ el.innerHTML = shared.map(rowHtml).join(""); }
+    else {
+      let h = shared.slice(0,10).map(rowHtml).join("");
+      const mi = shared.findIndex(r => r.id === myId);
+      if(mi >= 10) h += '<li style="justify-content:center;color:var(--sub)">⋮</li>' + rowHtml(shared[mi], mi);
+      el.innerHTML = h;
+    }
+    ttl.textContent = showAll && more ? "🌍 공용 랭킹 전체" : "🌍 공용 랭킹 TOP 10";
+    btn.classList.toggle("hide", !more);
+    btn.textContent = showAll ? "접기 ▲" : "더보기 ▼ (전체 " + total + "명)";
   });
 }
 async function loadShared(){
   if(!API) return;
   try {
-    const r = await fetch(API + "?select=id,name,score,time_sec&order=score.desc,time_sec.asc,created_at.asc&limit=10", {headers: HDR});
+    const r = await fetch(API + "?select=id,name,score,time_sec&order=score.desc,time_sec.asc,created_at.asc&limit=1000", {headers: HDR});
     if(!r.ok) throw new Error(r.status);
     shared = await r.json(); sState = "ok";
   } catch(e){ if(!shared) sState = "off"; }
@@ -399,6 +415,7 @@ function finish(timeUp){
 }
 
 $("go").onclick = start;
+["gmore0","gmore1"].forEach(id => $(id).onclick = () => { showAll = !showAll; renderShared(); });
 $("nick").addEventListener("input", () => $("nerr").classList.add("hide"));
 $("nx").onclick = next;
 $("again").onclick = () => { renderRank($("rank0")); show("s-start"); };
