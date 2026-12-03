@@ -203,8 +203,10 @@ function renderRank(el, meId){
 }
 
 const CFG = window.APP_CONFIG || {};
-const API = CFG.SUPABASE_URL ? CFG.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/scores" : "";
-const HDR = {apikey: CFG.SUPABASE_ANON_KEY || "", Authorization: "Bearer " + (CFG.SUPABASE_ANON_KEY || ""), "Content-Type": "application/json"};
+const API = CFG.SUPABASE_URL ? CFG.SUPABASE_URL.trim().replace(/\/(rest\/v1)?\/?$/, "") + "/rest/v1/scores" : "";
+const SBKEY = (CFG.SUPABASE_ANON_KEY || "").trim();
+const HDR = {apikey: SBKEY, "Content-Type": "application/json"};
+if(SBKEY.startsWith("eyJ")) HDR.Authorization = "Bearer " + SBKEY; // 예전 JWT 형식 키만 Bearer 사용 (sb_publishable_ 키는 apikey만)
 let shared = null, sState = API ? "loading" : "nocfg", myId = null, lastTime = 0;
 function renderShared(){
   ["grank0","grank1"].forEach(id => {
