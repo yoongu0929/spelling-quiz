@@ -54,7 +54,7 @@ ol.rank .tm{color:var(--sub);font-size:13px;width:48px;text-align:right}
 <div id="s-start">
   <div class="emoji">✍️</div>
   <h1>맞춤법 챌린지</h1>
-  <p class="sub">헷갈리는 맞춤법 100문제 중 10문제가 랜덤으로 나와요<br>10문제를 40초 안에! 생각하지 말고 바로바로!<br>시간 안에 못 푼 문제는 오답 처리돼요</p>
+  <p class="sub">맞춤법과 MZ 용어 문제 중 25문제가 랜덤으로 나와요<br>25문제를 100초 안에! 생각하지 말고 바로바로!<br>시간 안에 못 푼 문제는 오답 처리돼요</p>
   <div class="card">
     <input id="nick" maxlength="10" placeholder="닉네임 (최대 10자)" autocomplete="off">
     <button class="btn" id="go">시작하기</button>
@@ -64,12 +64,12 @@ ol.rank .tm{color:var(--sub);font-size:13px;width:48px;text-align:right}
 </div>
 
 <div id="s-quiz" class="hide">
-  <div class="tnum" id="tl">⏱ 40.0초</div>
+  <div class="tnum" id="tl">⏱ 100.0초</div>
   <div class="tbar"><i id="tb"></i></div>
   <div class="meta"><span id="pg">1 / 10</span><span id="sc">0점</span></div>
   <div class="bar"><i id="pb" style="width:0"></i></div>
   <div class="card">
-    <p class="q">맞는 표현을 고르세요</p>
+    <p class="q" id="qp">맞는 표현을 고르세요</p>
     <div id="opts"></div>
     <div class="fb" id="fb"></div>
     <button class="btn hide" id="nx">다음 문제</button>
@@ -191,11 +191,90 @@ const RAW = `어떡해|어떻해|‘어떻게 해’의 준말
 널빤지|널판지|
 얌체|얌채|
 통틀어|통털어|
-오지랖|오지랍|`;
-const POOL = RAW.trim().split("\n").map(l => { const p = l.split("|"); return {a:p[0], b:p[1], n:p[2]||""}; });
+오지랖|오지랍|
+어이없다|어의없다|‘어이’는 어처구니의 뜻
+웬만하면|왠만하면|‘웬만하다’가 기본형
+안절부절못하다|안절부절하다|‘못하다’까지 붙여 한 단어
+천장|천정|‘천장’이 표준어
+건드리다|건들이다|
+닦달하다|닥달하다|
+끼어들다|끼여들다|
+파헤치다|파해치다|
+베풀다|배풀다|
+곤욕을 치르다|곤혹을 치르다|‘곤욕’은 심한 모욕
+눈에 띄다|눈에 띠다|‘띄다’는 ‘뜨이다’의 준말
+갈등을 빚다|갈등을 빗다|‘빚다’는 만들어 내다
+어깨너머로 배우다|어깨넘어로 배우다|
+정답을 맞히다|정답을 맞추다|정답은 ‘맞히다’, 퍼즐은 ‘맞추다’
+카드로 결제하다|카드로 결재하다|결제는 돈, 결재는 상사의 승인
+크기를 가늠하다|크기를 가름하다|‘가늠’은 헤아림, ‘가름’은 나눔
+윗사람|웃사람|
+위쪽|윗쪽|
+위층|윗층|
+아랫집|아래집|
+뒤처리|뒷처리|
+뒤꿈치|뒷꿈치|
+으스대다|으시대다|
+걸맞은|걸맞는|‘걸맞다’는 형용사
+알맞은|알맞는|‘알맞다’는 형용사
+숙맥|쑥맥|
+웃어른|윗어른|
+널브러지다|널부러지다|
+흐리멍덩하다|흐리멍텅하다|
+카페라테|카페라떼|된소리 표기 안 함
+텔레비전|텔레비젼|
+템플릿|템플렛|
+팸플릿|팜플렛|
+타깃|타겟|
+알레르기|알러지|
+비스킷|비스켓|
+슈퍼마켓|수퍼마켓|
+팡파르|팡파레|
+플래시|플래쉬|
+캐럴|캐롤|
+케첩|케찹|
+에스프레소|엑스프레소|
+마사지|맛사지|
+갓생|게으르게 쉬는 삶|‘God+생’, 알차게 사는 삶|‘갓생 산다’의 뜻은?
+얼어 죽어도 아이스 아메리카노|얼굴이 죽도록 아이돌|‘얼죽아’|‘얼죽아’의 뜻은?
+점심 메뉴 추천|점수 메모 추가|‘점메추’|‘점메추’의 뜻은?
+오늘 운동 완료|오늘 운전 완료|‘오운완’|‘오운완’의 뜻은?
+낄 때 끼고 빠질 때 빠져라|낄 때도 빠질 때도 끼어라|‘낄끼빠빠’|‘낄끼빠빠’의 뜻은?
+만나서 반가워, 잘 부탁해|만 원 반만 줘, 잘 부탁해|‘만반잘부’|‘만반잘부’의 뜻은?
+별걸 다 줄인다|별이 다 줄어든다|‘별다줄’|‘별다줄’의 뜻은?
+어쩌라고(상대 무시)|어쩐지 TV 같다|‘어쩔티비’|‘어쩔티비’의 뜻은?
+억지로 끌어올린 텐션|억 단위로 오른 텐션|‘억텐’|‘억텐’의 뜻은?
+스스로 불러온 재앙|스스로 불태운 재산|‘스불재’|‘스불재’의 뜻은?
+갑자기 분위기가 싸해짐|갑자기 분위기가 신나짐|‘갑분싸’|‘갑분싸’의 뜻은?
+관심을 끌려는 도발 행동|화를 가라앉히는 행동|‘어그로를 끌다’|‘어그로를 끌다’의 뜻은?
+알아서 잘 딱 깔끔하고 센스 있게|알려 주지 않고 딱 센 척하게|‘알잘딱깔센’|‘알잘딱깔센’의 뜻은?
+중요한 것은 꺾이지 않는 마음|중요한 건 꺾어서 먹는 마음|‘중꺾마’|‘중꺾마’의 뜻은?
+할 말은 많지만 하지 않겠다|할 말이 많으니 다 하겠다|‘할많하않’|‘할많하않’의 뜻은?
+꾸민 듯 안 꾸민 듯한 스타일|꾸미려고 안간힘 쓰는 스타일|‘꾸안꾸’|‘꾸안꾸’의 뜻은?
+소소하지만 확실한 행복|소리 소문 없이 확장된 행복|‘소확행’|‘소확행’의 뜻은?
+마음의 상처|마음의 상점|‘마상’|‘마상 입었다’의 뜻은?
+순식간에 사라짐|순서대로 삭제함|‘순삭’|‘순삭’의 뜻은?
+영혼까지 끌어모음|영원히 끌고 감|‘영끌’|‘영끌’의 뜻은?
+현실 자각 타임|현재 상태 타임랩스|‘현타’|‘현타 왔다’의 뜻은?
+무엇이든 물어보세요|무조건 물어보면 안 돼요|‘무물’|‘무물’의 뜻은?
+케이스 바이 케이스|케이크 바이 케이크|‘케바케’|‘케바케’의 뜻은?
+팩트로 때리는 말|팩스로 보내는 말|‘팩폭’|‘팩폭’의 뜻은?
+그 분야의 팬이 아닌 일반인|그 분야에 푹 빠진 열성 팬|‘머글’|‘머글’의 뜻은?
+근거 없이 머릿속으로 만든 생각|뇌과학 연구소의 공식 발표|‘뇌+오피셜’|‘뇌피셜’의 뜻은?
+매우 약오르고 화남|왕처럼 대접받음|‘킹받다’|‘킹받다’의 뜻은?
+직접 찾지 않고 묻기만 하는 사람|핑크색을 좋아하는 프로|‘핑프’|‘핑프’의 뜻은?
+반말 모드|반만 모집|‘반모’|‘반모’의 뜻은?
+너무 과한 정보(Too Much Information)|아주 소중한 정보(Treasure My Info)|‘TMI’|‘TMI’의 뜻은?
+일과 삶의 균형|일과 라면의 균형|‘워라밸’|‘워라밸’의 뜻은?
+비싼 것을 사며 과시함|아끼고 아껴서 저축함|‘플렉스’|‘플렉스 했다’의 뜻은?
+가격 대비 마음의 만족|가격 대비 심한 비용|‘가심비’|‘가심비’의 뜻은?
+가장 좋아하는 대상|최근에 만난 애인|‘최애’|‘최애’의 뜻은?
+무리에 잘 어울리는 사람|인생 싸움에서 이긴 사람|‘인싸’|‘인싸’의 뜻은?`;
+const POOL = RAW.trim().split("\n").map(l => { const p = l.split("|"); return {a:p[0], b:p[1], n:p[2]||"", p:p[3]||""}; });
 const $ = id => document.getElementById(id);
-const KEY = "spell-rank-v1";
-const LIMIT = 40;
+const KEY = "spell-rank-v3";
+const N = 25, PTS = 4;
+const LIMIT = 100;
 let timer = null, adv = null, tEnd = 0, locked = false, answered = 0;
 let qs = [], idx = 0, score = 0, wrong = [], t0 = 0, name = "";
 
@@ -246,7 +325,7 @@ async function submitShared(){
 }
 function start(){
   name = $("nick").value.trim() || "익명";
-  qs = shuffle(POOL).slice(0,10); idx = 0; answered = 0; score = 0; wrong = []; t0 = Date.now();
+  qs = shuffle(POOL).slice(0,N); idx = 0; answered = 0; score = 0; wrong = []; t0 = Date.now();
   show("s-quiz"); tEnd = Date.now() + LIMIT*1000; clearInterval(timer); timer = setInterval(tick, 100); tick(); ask();
 }
 
@@ -261,9 +340,10 @@ function tick(){
 function ask(){
   const q = qs[idx];
   locked = false;
-  $("pg").textContent = (idx+1) + " / 10";
+  $("qp").textContent = q.p ? "🔥 " + q.p : "맞는 표현을 고르세요";
+  $("pg").textContent = (idx+1) + " / " + N;
   $("sc").textContent = score + "점";
-  $("pb").style.width = (idx/10*100) + "%";
+  $("pb").style.width = (idx/N*100) + "%";
   $("fb").textContent = ""; $("nx").classList.add("hide");
   const opts = shuffle([q.a, q.b]);
   $("opts").innerHTML = "";
@@ -279,30 +359,30 @@ function pick(btn, o){
   if(locked) return; locked = true; answered++;
   const q = qs[idx], right = o === q.a;
   [...$("opts").children].forEach(b => { b.disabled = true; if(b.textContent === q.a) b.classList.add("ok"); });
-  if(right){ score += 10; $("fb").innerHTML = "⭕ 정답!" + (q.n ? " <span style='color:var(--sub)'>" + esc(q.n) + "</span>" : ""); }
+  if(right){ score += PTS; $("fb").innerHTML = "⭕ 정답!" + (q.n ? " <span style='color:var(--sub)'>" + esc(q.n) + "</span>" : ""); }
   else { btn.classList.add("no"); wrong.push(q); $("fb").innerHTML = "❌ 정답은 <b>" + esc(q.a) + "</b>" + (q.n ? " <span style='color:var(--sub)'>" + esc(q.n) + "</span>" : ""); }
   $("sc").textContent = score + "점";
   adv = setTimeout(next, right ? 600 : 1400);
 }
 
-function next(){ idx++; idx === 10 ? finish(false) : ask(); }
+function next(){ idx++; idx === N ? finish(false) : ask(); }
 
 function finish(timeUp){
   clearInterval(timer); clearTimeout(adv); locked = true;
   let skipped = 0;
-  if(timeUp){ for(let i = answered; i < 10; i++) wrong.push(qs[i]); skipped = 10 - answered; }
+  if(timeUp){ for(let i = answered; i < N; i++) wrong.push(qs[i]); skipped = N - answered; }
   const time = timeUp ? LIMIT : Math.round((Date.now()-t0)/1000); lastTime = time; myId = null; submitShared();
   const id = Date.now() + "";
   const list = load(); list.push({id, name, score, time});
   list.sort((a,b) => b.score - a.score || a.time - b.time);
   const pos = list.findIndex(r => r.id === id) + 1;
   save(list.slice(0,10));
-  const g = score===100 ? ["👑","맞춤법 마스터"] : score>=80 ? ["🎓","국어 달인"] : score>=60 ? ["😎","무난한 글쟁이"] : score>=40 ? ["🤔","아직 헷갈리는 중"] : ["📖","받아쓰기부터 다시!"];
+  const g = score===N*PTS ? ["👑","맞춤법 마스터"] : score>=N*PTS*0.8 ? ["🎓","국어 달인"] : score>=N*PTS*0.6 ? ["😎","무난한 글쟁이"] : score>=N*PTS*0.4 ? ["🤔","아직 헷갈리는 중"] : ["📖","받아쓰기부터 다시!"];
   $("re").textContent = g[0]; $("rs").textContent = score + "점"; $("rg").textContent = g[1];
   $("ri").textContent = (timeUp ? "⏰ 시간 종료! " + skipped + "문제를 못 풀었어요" : time + "초 만에 완료") + " · " + (pos <= 10 ? "랭킹 " + pos + "위!" : "아쉽게 TOP 10 밖이에요");
   renderRank($("rank1"), id);
   $("wrbox").classList.toggle("hide", !wrong.length);
-  $("wrs").innerHTML = wrong.map(q => `<div class="wr">✅ <b>${esc(q.a)}</b> <span style="color:var(--sub)">(✗ ${esc(q.b)})</span>${q.n ? "<br><small style='color:var(--sub)'>" + esc(q.n) + "</small>" : ""}</div>`).join("");
+  $("wrs").innerHTML = wrong.map(q => `<div class="wr">${q.p ? "<small>" + esc(q.p) + "</small><br>" : ""}✅ <b>${esc(q.a)}</b> <span style="color:var(--sub)">(✗ ${esc(q.b)})</span>${q.n ? "<br><small style='color:var(--sub)'>" + esc(q.n) + "</small>" : ""}</div>`).join("");
   $("pb").style.width = "100%";
   show("s-res");
 }
