@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>맞춤법 챌린지</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--tx:#1d1d1f;--sub:#6b6b73;--ac:#4f46e5;--acx:#fff;--ok:#15803d;--okb:#dcfce7;--no:#b91c1c;--nob:#fee2e2;--bd:#e4e2da;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#16161a;--card:#202026;--tx:#f2f2f4;--sub:#a0a0aa;--ac:#818cf8;--acx:#16161a;--ok:#4ade80;--okb:#14351f;--no:#f87171;--nob:#3b1818;--bd:#33333b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#16161a;--card:#202026;--tx:#f2f2f4;--sub:#a0a0aa;--ac:#818cf8;--acx:#16161a;--ok:#4ade80;--okb:#14351f;--no:#f87171;--nob:#3b1818;--bd:#33333b}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;margin-bottom:14px}
+h1{font-size:28px;margin:8px 0 4px;text-align:center}
+.sub{color:var(--sub);text-align:center;margin:0 0 18px;font-size:14px}
+.emoji{font-size:44px;text-align:center}
+input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;font-size:16px;background:var(--bg);color:var(--tx);margin-bottom:12px}
+button{font:inherit;cursor:pointer}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--ac);color:var(--acx);font-size:17px;font-weight:700}
+.opt{display:block;width:100%;padding:16px;margin-bottom:10px;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font-size:19px;font-weight:600}
+.opt.ok{border-color:var(--ok);background:var(--okb);color:var(--ok)}
+.opt.no{border-color:var(--no);background:var(--nob);color:var(--no)}
+.bar{height:8px;background:var(--bd);border-radius:8px;overflow:hidden;margin:6px 0 16px}
+.bar i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--sub);font-size:14px}
+.q{font-size:15px;color:var(--sub);text-align:center;margin:12px 0 18px}
+.fb{min-height:48px;font-size:15px;margin:4px 0 12px}
+.big{font-size:56px;font-weight:800;text-align:center;color:var(--ac);margin:0}
+.grade{text-align:center;font-size:20px;font-weight:700;margin:4px 0 12px}
+h2{font-size:17px;margin:0 0 10px}
+ol.rank{list-style:none;margin:0;padding:0}
+ol.rank li{display:flex;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--bd);font-size:15px}
+ol.rank li:last-child{border:0}
+ol.rank li.me{background:var(--okb);border-radius:8px}
+ol.rank .n{width:28px;font-weight:800;color:var(--ac)}
+ol.rank .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.rank .sc{font-weight:700}
+ol.rank .tm{color:var(--sub);font-size:13px;width:48px;text-align:right}
+.wr{font-size:14px;padding:6px 0;border-bottom:1px solid var(--bd)}
+.hide{display:none}
+.ghost{background:transparent;color:var(--sub);border:1px solid var(--bd);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="s-start">
+  <div class="emoji">✍️</div>
+  <h1>맞춤법 챌린지</h1>
+  <p class="sub">헷갈리는 맞춤법 100문제 중 10문제가 랜덤으로 나와요</p>
+  <div class="card">
+    <input id="nick" maxlength="10" placeholder="닉네임 (최대 10자)" autocomplete="off">
+    <button class="btn" id="go">시작하기</button>
+  </div>
+  <div class="card"><h2>🌍 공용 랭킹 TOP 10</h2><ol class="rank" id="grank0"></ol></div>
+  <div class="card"><h2>📱 내 기기 기록</h2><ol class="rank" id="rank0"></ol></div>
+</div>
+
+<div id="s-quiz" class="hide">
+  <div class="meta"><span id="pg">1 / 10</span><span id="sc">0점</span></div>
+  <div class="bar"><i id="pb" style="width:0"></i></div>
+  <div class="card">
+    <p class="q">맞는 표현을 고르세요</p>
+    <div id="opts"></div>
+    <div class="fb" id="fb"></div>
+    <button class="btn hide" id="nx">다음 문제</button>
+  </div>
+</div>
+
+<div id="s-res" class="hide">
+  <div class="card">
+    <div class="emoji" id="re">🎉</div>
+    <p class="big" id="rs">0점</p>
+    <p class="grade" id="rg"></p>
+    <p class="sub" id="ri"></p>
+    <button class="btn" id="again">다시 도전</button>
+  </div>
+  <div class="card"><h2>🌍 공용 랭킹 TOP 10</h2><ol class="rank" id="grank1"></ol></div>
+  <div class="card"><h2>📱 내 기기 기록</h2><ol class="rank" id="rank1"></ol></div>
+  <div class="card" id="wrbox"><h2>📝 틀린 문제</h2><div id="wrs"></div></div>
+</div>
+
+</div>
+<script src="config.js"></script>
+<script>
+const RAW = `어떡해|어떻해|‘어떻게 해’의 준말
+어떻게|어떡게|부사형은 ‘어떻게’
+안 돼요|안 되요|‘되어요’의 준말이 ‘돼요’
+왠지|웬지|‘왜인지’의 준말
+웬일|왠일|‘웬’은 ‘어찌 된’의 뜻
+금세|금새|‘금시에’의 준말
+며칠|몇일|항상 ‘며칠’
+오랜만에|오랫만에|‘오래간만’의 준말
+설레다|설레이다|기본형은 ‘설레다’
+희한하다|희안하다|한자어 稀罕
+어쭙잖다|어줍잖다|표준어는 ‘어쭙잖다’
+역할|역활|한자어 役割
+깨끗이|깨끗히|ㅅ 받침 뒤에는 ‘이’
+일일이|일일히|‘-이’로 적음
+감기가 나았다|감기가 낳았다|병은 ‘낫다’, 아이는 ‘낳다’
+가르치다|가르키다|‘가르키다’는 없는 말
+내일 봬요|내일 뵈요|‘뵈어요’의 준말이 ‘봬요’
+하지 않다|하지 안다|‘아니하다’의 준말은 ‘않다’
+나의 바람|나의 바램|‘바라다’의 명사형은 ‘바람’
+설거지|설겆이|표준어는 ‘설거지’
+졸리다|졸립다|기본형은 ‘졸리다’
+곰곰이|곰곰히|‘-이’로 적음
+약속은 반드시 지킨다|약속은 반듯이 지킨다|‘꼭’의 뜻은 ‘반드시’
+산 너머 남촌|산 넘어 남촌|공간은 ‘너머’, 동작은 ‘넘어’
+가든지 말든지|가던지 말던지|선택은 ‘든지’, 회상은 ‘던지’
+시험을 치르다|시험을 치루다|기본형은 ‘치르다’
+문을 잠가요|문을 잠궈요|기본형은 ‘잠그다’
+김치를 담가요|김치를 담궈요|기본형은 ‘담그다’
+삼가다|삼가하다|‘삼가다’ 자체가 동사
+곱빼기|곱배기|
+육개장|육계장|
+찌개|찌게|
+떡볶이|떡볶기|
+닭볶음탕|닭도리탕|‘닭도리탕’은 순화 대상
+케이크|케잌|외래어 표기법
+콘텐츠|컨텐츠|
+메시지|메세지|
+리더십|리더쉽|
+파이팅|화이팅|
+초콜릿|초콜렛|
+주스|쥬스|ㅈ 뒤에는 이중모음을 쓰지 않음
+커피숍|커피샵|
+스케줄|스케쥴|
+소파|쇼파|
+앙코르|앵콜|
+로봇|로보트|
+액세서리|악세서리|
+브로콜리|브로컬리|
+바비큐|바베큐|
+내비게이션|네비게이션|
+배터리|밧데리|
+이따가 만나요|있다가 만나요|잠시 뒤는 ‘이따가’
+눈곱|눈꼽|
+오뚝이|오뚜기|
+깍두기|깍뚜기|
+굳이|궂이|
+할게|할께|‘-ㄹ게’는 된소리로 적지 않음
+올게요|올께요|
+숟가락|숫가락|
+유월|육월|6월은 ‘유월’
+시월|십월|10월은 ‘시월’
+애꿎은|애궂은|
+편의점에 들러요|편의점에 들려요|잠깐 방문은 ‘들르다’
+행복을 바라요|행복을 바래요|‘바래다’는 색이 변하거나 배웅할 때
+편지를 부치다|편지를 붙이다|우편은 ‘부치다’
+가만히|가만이|
+익숙지|익숙치|ㄱ 받침 뒤 ‘하’는 통째로 탈락
+넉넉지|넉넉치|
+생각건대|생각컨대|
+깨달았다|깨닳았다|기본형은 ‘깨닫다’
+읊다|읖다|
+빈털터리|빈털털이|
+허구한 날|허구헌 날|
+걷잡을 수 없다|건잡을 수 없다|기본형은 ‘걷잡다’
+핑계|핑게|
+쌍꺼풀|쌍커풀|
+눈살을 찌푸리다|눈쌀을 찌푸리다|
+돌멩이|돌맹이|
+아지랑이|아지랭이|
+멋쟁이|멋장이|‘-쟁이’는 성질, ‘-장이’는 기술자
+하마터면|하마트면|
+어느새|어느세|
+일부러|일부로|
+널찍하다|넓직하다|
+갑자기|갑짜기|
+곰팡이|곰팽이|
+으레|으례|
+깡충깡충|깡총깡총|
+두루마기|두루막이|
+며느리|며누리|
+짜깁기|짜집기|
+구레나룻|구렛나루|
+괜찮다|괜찬다|
+몽땅|몽창|
+베개|배개|
+늘그막|늙그막|
+널빤지|널판지|
+얌체|얌채|
+통틀어|통털어|
+오지랖|오지랍|`;
+const POOL = RAW.trim().split("\n").map(l => { const p = l.split("|"); return {a:p[0], b:p[1], n:p[2]||""}; });
+const $ = id => document.getElementById(id);
+const KEY = "spell-rank-v1";
+let qs = [], idx = 0, score = 0, wrong = [], t0 = 0, name = "";
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } }
+function save(list){ try { localStorage.setItem(KEY, JSON.stringify(list)); } catch(e){} }
+function show(id){ ["s-start","s-quiz","s-res"].forEach(s => $(s).classList.toggle("hide", s !== id)); window.scrollTo(0,0); }
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function esc(s){ return s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+
+function renderRank(el, meId){
+  const list = load();
+  if(!list.length){ el.innerHTML = '<li style="color:var(--sub)">아직 기록이 없어요. 첫 번째 주인공이 되어보세요!</li>'; return; }
+  el.innerHTML = list.map((r,i) => `<li class="${r.id===meId?"me":""}"><span class="n">${i+1}</span><span class="nm">${esc(r.name)}</span><span class="sc">${r.score}점</span><span class="tm">${r.time}초</span></li>`).join("");
+}
+
+const CFG = window.APP_CONFIG || {};
+const API = CFG.SUPABASE_URL ? CFG.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/scores" : "";
+const HDR = {apikey: CFG.SUPABASE_ANON_KEY || "", Authorization: "Bearer " + (CFG.SUPABASE_ANON_KEY || ""), "Content-Type": "application/json"};
+let shared = null, sState = API ? "loading" : "nocfg", myId = null, lastTime = 0;
+function renderShared(){
+  ["grank0","grank1"].forEach(id => {
+    const el = $(id), msg = t => { el.innerHTML = '<li style="color:var(--sub)">' + t + '</li>'; };
+    if(sState === "loading") return msg("불러오는 중…");
+    if(sState === "nocfg") return msg("공용 랭킹 설정이 필요해요 (README 참고)");
+    if(sState === "off") return msg("공용 랭킹을 불러올 수 없어요. 잠시 후 다시 시도해 주세요");
+    if(!shared.length) return msg("아직 기록이 없어요. 첫 번째 주인공이 되어보세요!");
+    el.innerHTML = shared.map((r,i) => `<li class="${r.id===myId?"me":""}"><span class="n">${i+1}</span><span class="nm">${esc(String(r.name||"익명").slice(0,10))}</span><span class="sc">${Number(r.score)||0}점</span><span class="tm">${Number(r.time_sec)||0}초</span></li>`).join("");
+  });
+}
+async function loadShared(){
+  if(!API) return;
+  try {
+    const r = await fetch(API + "?select=id,name,score,time_sec&order=score.desc,time_sec.asc,created_at.asc&limit=10", {headers: HDR});
+    if(!r.ok) throw new Error(r.status);
+    shared = await r.json(); sState = "ok";
+  } catch(e){ if(!shared) sState = "off"; }
+  renderShared();
+}
+async function submitShared(){
+  if(!API) return;
+  try {
+    const r = await fetch(API, {method:"POST", headers: Object.assign({Prefer:"return=representation"}, HDR), body: JSON.stringify({name: name.slice(0,10), score: score, time_sec: Math.max(lastTime, 8)})});
+    if(r.ok){ const j = await r.json(); myId = j[0] && j[0].id; }
+  } catch(e){}
+  await loadShared();
+}
+function start(){
+  name = $("nick").value.trim() || "익명";
+  qs = shuffle(POOL).slice(0,10); idx = 0; score = 0; wrong = []; t0 = Date.now();
+  show("s-quiz"); ask();
+}
+
+function ask(){
+  const q = qs[idx];
+  $("pg").textContent = (idx+1) + " / 10";
+  $("sc").textContent = score + "점";
+  $("pb").style.width = (idx/10*100) + "%";
+  $("fb").textContent = ""; $("nx").classList.add("hide");
+  const opts = shuffle([q.a, q.b]);
+  $("opts").innerHTML = "";
+  opts.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = o;
+    b.onclick = () => pick(b, o);
+    $("opts").appendChild(b);
+  });
+}
+
+function pick(btn, o){
+  const q = qs[idx], right = o === q.a;
+  [...$("opts").children].forEach(b => { b.disabled = true; if(b.textContent === q.a) b.classList.add("ok"); });
+  if(right){ score += 10; $("fb").innerHTML = "⭕ 정답!" + (q.n ? " <span style='color:var(--sub)'>" + esc(q.n) + "</span>" : ""); }
+  else { btn.classList.add("no"); wrong.push(q); $("fb").innerHTML = "❌ 정답은 <b>" + esc(q.a) + "</b>" + (q.n ? " <span style='color:var(--sub)'>" + esc(q.n) + "</span>" : ""); }
+  $("sc").textContent = score + "점";
+  $("nx").textContent = idx === 9 ? "결과 보기" : "다음 문제";
+  $("nx").classList.remove("hide");
+}
+
+function next(){ idx++; idx === 10 ? finish() : ask(); }
+
+function finish(){
+  const time = Math.round((Date.now()-t0)/1000); lastTime = time; myId = null; submitShared();
+  const id = Date.now() + "";
+  const list = load(); list.push({id, name, score, time});
+  list.sort((a,b) => b.score - a.score || a.time - b.time);
+  const pos = list.findIndex(r => r.id === id) + 1;
+  save(list.slice(0,10));
+  const g = score===100 ? ["👑","맞춤법 마스터"] : score>=80 ? ["🎓","국어 달인"] : score>=60 ? ["😎","무난한 글쟁이"] : score>=40 ? ["🤔","아직 헷갈리는 중"] : ["📖","받아쓰기부터 다시!"];
+  $("re").textContent = g[0]; $("rs").textContent = score + "점"; $("rg").textContent = g[1];
+  $("ri").textContent = time + "초 걸렸어요 · " + (pos <= 10 ? "랭킹 " + pos + "위!" : "아쉽게 TOP 10 밖이에요");
+  renderRank($("rank1"), id);
+  $("wrbox").classList.toggle("hide", !wrong.length);
+  $("wrs").innerHTML = wrong.map(q => `<div class="wr">✅ <b>${esc(q.a)}</b> <span style="color:var(--sub)">(✗ ${esc(q.b)})</span>${q.n ? "<br><small style='color:var(--sub)'>" + esc(q.n) + "</small>" : ""}</div>`).join("");
+  $("pb").style.width = "100%";
+  show("s-res");
+}
+
+$("go").onclick = start;
+$("nx").onclick = next;
+$("again").onclick = () => { renderRank($("rank0")); show("s-start"); };
+$("nick").addEventListener("keydown", e => { if(e.key === "Enter") start(); });
+renderRank($("rank0"));
+renderShared(); loadShared(); setInterval(() => { if(!document.hidden) loadShared(); }, 20000);
+</script>
+</body>
+</html>
