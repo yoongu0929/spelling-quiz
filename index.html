@@ -82,6 +82,7 @@ ol.rank .tm{color:var(--sub);font-size:13px;width:48px;text-align:right}
     <p class="big" id="rs">0점</p>
     <p class="grade" id="rg"></p>
     <p class="sub" id="ri"></p>
+    <p class="sub" id="rn"></p>
     <button class="btn" id="again">다시 도전</button>
   </div>
   <div class="card"><h2>🌍 공용 랭킹 TOP 10</h2><ol class="rank" id="grank1"></ol></div>
@@ -317,10 +318,14 @@ async function loadShared(){
 }
 async function submitShared(){
   if(!API) return;
+  const note = $("rn");
   try {
-    const r = await fetch(API, {method:"POST", headers: Object.assign({Prefer:"return=representation"}, HDR), body: JSON.stringify({name: name.slice(0,10), score: score, time_sec: Math.max(lastTime, 8)})});
-    if(r.ok){ const j = await r.json(); myId = j[0] && j[0].id; }
-  } catch(e){}
+    const r = await fetch(API.replace(/scores$/, "rpc/submit_score"), {method:"POST", headers: HDR, body: JSON.stringify({p_name: name.slice(0,10), p_score: score, p_time: Math.max(lastTime, 8)})});
+    if(r.ok){
+      const j = await r.json(), row = Array.isArray(j) ? j[0] : j;
+      if(row){ myId = row.out_id; note.textContent = row.improved ? "🏆 공용 랭킹에 새 기록이 반영됐어요!" : "이전 최고 기록이 더 좋아서 랭킹은 그대로예요"; }
+    } else { note.textContent = "공용 랭킹 저장에 실패했어요"; }
+  } catch(e){ note.textContent = "공용 랭킹 저장에 실패했어요"; }
   await loadShared();
 }
 function start(){
@@ -371,7 +376,7 @@ function finish(timeUp){
   clearInterval(timer); clearTimeout(adv); locked = true;
   let skipped = 0;
   if(timeUp){ for(let i = answered; i < N; i++) wrong.push(qs[i]); skipped = N - answered; }
-  const time = timeUp ? LIMIT : Math.round((Date.now()-t0)/1000); lastTime = time; myId = null; submitShared();
+  const time = timeUp ? LIMIT : Math.round((Date.now()-t0)/1000); lastTime = time; myId = null; $("rn").textContent = ""; submitShared();
   const id = Date.now() + "";
   const list = load(); list.push({id, name, score, time});
   list.sort((a,b) => b.score - a.score || a.time - b.time);
